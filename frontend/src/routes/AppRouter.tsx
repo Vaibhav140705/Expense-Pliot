@@ -7,6 +7,10 @@ import {
 import Home from "../pages/Home/Home";
 import Login from "../pages/Login/Login";
 import Dashboard from "../pages/Dashboard/Dashboard";
+import Settings from "../pages/Settings/Settings";
+import Profile from "../pages/Profile/Profile";
+import Reports from "../pages/Reports/Reports";
+import Expenses from "../pages/Expenses/Expenses";
 
 function AppRouter() {
   return (
@@ -20,6 +24,11 @@ function AppRouter() {
           path="/dashboard"
           element={<Dashboard />}
         />
+
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes>
     </BrowserRouter>
   );
