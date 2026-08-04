@@ -29,7 +29,7 @@ app.include_router(
     prefix=settings.api_v1_prefix,
 )
 
-
+    
 @app.get("/", tags=["Root"])
 def root():
     return {
