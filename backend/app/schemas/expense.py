@@ -22,3 +22,10 @@ class ExpenseResponse(BaseModel):
     expense_date: date
     notes: str | None
     created_at: datetime
+
+class ExpenseUpdate(BaseModel):
+    merchant: str
+    category: str
+    amount: Decimal
+    expense_date: date
+    notes: str | None = None

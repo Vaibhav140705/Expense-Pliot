@@ -1,4 +1,4 @@
 from app.db.base import Base
 
-# Import all models here
 from app.models.expense import Expense
+from app.models.user import User
