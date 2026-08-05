@@ -1,4 +1,5 @@
-import Button from "../common/Button";
+//import Button from "../common/Button";
+import { Link } from "react-router-dom";
 
 const today = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
@@ -24,9 +25,12 @@ function DashboardHeader() {
         </p>
       </div>
 
-      <Button>
+      <Link
+        to="/expenses/new"
+        className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
+      >
         + Add Expense
-      </Button>
+      </Link>
     </div>
   );
 }

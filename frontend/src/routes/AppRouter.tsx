@@ -11,6 +11,7 @@ import Settings from "../pages/Settings/Settings";
 import Profile from "../pages/Profile/Profile";
 import Reports from "../pages/Reports/Reports";
 import Expenses from "../pages/Expenses/Expenses";
+import AddExpense from "../pages/Dashboard/AddExpense";
 
 function AppRouter() {
   return (
@@ -29,6 +30,8 @@ function AppRouter() {
         <Route path="/reports" element={<Reports />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
+
+        <Route path="/expenses/new" element={<AddExpense />} />
       </Routes>
     </BrowserRouter>
   );

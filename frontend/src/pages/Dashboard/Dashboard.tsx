@@ -5,6 +5,10 @@ import SummaryCard from "../../components/dashboard/SummaryCard";
 import RecentExpensesTable from "../../components/dashboard/RecentExpensesTable";
 import MonthlyExpenseChart from "../../components/dashboard/MonthlyExpenseChart";
 
+import { useEffect, useState } from "react";
+import { getExpenses } from "../../api/expense";
+import type { Expense } from "../../types/expense";
+
 const summaryData = [
   {
     title: "Total Expenses",
@@ -24,10 +28,28 @@ const summaryData = [
 ];
 
 function Dashboard() {
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+
+  useEffect(() => {
+    async function loadExpenses() {
+      try {
+        const data = await getExpenses();
+        console.log(data);
+        setExpenses(data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadExpenses();
+  }, []);
   return (
     <MainLayout>
       <Container>
         <DashboardHeader />
+        <p className="text-sm text-gray-500">
+          Loaded Expenses: {expenses.length}
+        </p>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {summaryData.map((item) => (
@@ -40,7 +62,7 @@ function Dashboard() {
           ))}
         </div>
         <MonthlyExpenseChart />
-        <RecentExpensesTable />
+        <RecentExpensesTable expenses={expenses}/>
       </Container>
     </MainLayout>
   );

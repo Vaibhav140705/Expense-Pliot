@@ -1,33 +1,14 @@
 import Card from "../ui/Card";
+import type { Expense } from "../../types/expense";
+import { formatDate } from "../../utils/date";
 
-const expenses = [
-  {
-    id: 1,
-    date: "02 Aug 2026",
-    merchant: "Amazon",
-    category: "Shopping",
-    amount: "₹2,499",
-    status: "Completed",
-  },
-  {
-    id: 2,
-    date: "01 Aug 2026",
-    merchant: "Uber",
-    category: "Travel",
-    amount: "₹350",
-    status: "Completed",
-  },
-  {
-    id: 3,
-    date: "31 Jul 2026",
-    merchant: "Starbucks",
-    category: "Food",
-    amount: "₹420",
-    status: "Pending",
-  },
-];
+interface RecentExpensesTableProps {
+  expenses: Expense[];
+}
 
-function RecentExpensesTable() {
+function RecentExpensesTable({
+  expenses,
+}: RecentExpensesTableProps) {
   return (
     <Card className="mt-8">
       <h2 className="mb-6 text-xl font-semibold">
@@ -52,25 +33,21 @@ function RecentExpensesTable() {
                 key={expense.id}
                 className="border-b border-slate-100 hover:bg-slate-50"
               >
-                <td className="py-4">{expense.date}</td>
+                <td className="py-4">
+                  {formatDate(expense.expense_date)}
+                </td>
 
                 <td>{expense.merchant}</td>
 
                 <td>{expense.category}</td>
 
                 <td className="font-semibold">
-                  {expense.amount}
+                  ₹{expense.amount}
                 </td>
 
                 <td>
-                  <span
-                    className={`rounded-full px-3 py-1 text-sm ${
-                      expense.status === "Completed"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}
-                  >
-                    {expense.status}
+                  <span className="rounded-full bg-green-100 px-3 py-1 text-sm text-green-700">
+                    Completed
                   </span>
                 </td>
               </tr>
