@@ -1,51 +1,58 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+
 import MainLayout from "../../components/layout/MainLayout";
 import Container from "../../components/ui/Container";
+import ExpenseForm from "../../components/forms/ExpenseForm";
+
+import { createExpense } from "../../api/expense";
+import type { ExpenseFormData } from "../../schemas/expenseSchema";
 
 function AddExpense() {
+  const navigate = useNavigate();
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
+  async function handleSubmit(
+    data: ExpenseFormData,
+  ) {
+    try {
+      setIsSubmitting(true);
+
+      await createExpense(data);
+
+      toast.success(
+        "Expense added successfully!"
+      );
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error(error);
+
+      toast.error(
+        "Failed to add expense."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <MainLayout>
       <Container>
         <div className="mx-auto mt-8 max-w-2xl rounded-xl bg-white p-8 shadow">
-            <h2 className="mb-6 text-2xl font-semibold">
-                New Expense
-            </h2>
+          <h1 className="mb-6 text-3xl font-bold">
+            Add Expense
+          </h1>
 
-            <div className="space-y-5">
-                <input
-                    type="text"
-                    placeholder="Merchant"
-                    className="w-full rounded-lg border p-3"
-                />
-
-                <input
-                    type="text"
-                    placeholder="Category"
-                    className="w-full rounded-lg border p-3"
-                />
-
-                <input    
-                    type="number"
-                    placeholder="Amount"
-                    className="w-full rounded-lg border p-3"
-                />
-
-                <input
-                    type="date"
-                    className="w-full rounded-lg border p-3"
-                />
-
-                <textarea
-                    placeholder="Notes"
-                    rows={4}
-                    className="w-full rounded-lg border p-3"
-                />
-
-                <button className="rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700">
-                    Save Expense
-                </button>
-            </div>
+          <ExpenseForm
+            onSubmit={handleSubmit}
+            isSubmitting={isSubmitting}
+          />
         </div>
-    </Container>
+      </Container>
     </MainLayout>
   );
 }
