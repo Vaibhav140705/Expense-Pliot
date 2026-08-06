@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { expenseSchema } from "../../schemas/expenseSchema";
 import type { ExpenseFormData } from "../../schemas/expenseSchema";
 
+import { useEffect } from "react";
+
 interface ExpenseFormProps {
   onSubmit: (data: ExpenseFormData) => void;
   defaultValues?: Partial<ExpenseFormData>;
@@ -18,11 +20,17 @@ function ExpenseForm({
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<ExpenseFormData>({
     resolver: zodResolver(expenseSchema),
     defaultValues,
   });
+  useEffect(() => {
+    if (defaultValues) {
+      reset(defaultValues);
+    }
+  }, [defaultValues, reset]);
 
   return (
     <form

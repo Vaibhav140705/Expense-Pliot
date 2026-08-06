@@ -16,3 +16,31 @@ export const createExpense = async (
 
   return response.data;
 };
+
+export const updateExpense = async (
+  id: number,
+  data: ExpenseFormData,
+) => {
+  const response = await api.put(
+    `/expenses/${id}`,
+    data,
+  );
+
+  return response.data;
+};
+
+export const getExpense = async (
+  id: number,
+) => {
+  const response = await api.get(
+    `/expenses/${id}`,
+  );
+
+  return response.data;
+};
+
+export const deleteExpense = async (
+  id: number,
+) => {
+  await api.delete(`/expenses/${id}`);
+};

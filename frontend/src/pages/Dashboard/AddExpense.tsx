@@ -6,11 +6,12 @@ import MainLayout from "../../components/layout/MainLayout";
 import Container from "../../components/ui/Container";
 import ExpenseForm from "../../components/forms/ExpenseForm";
 
-import { createExpense } from "../../api/expense";
 import type { ExpenseFormData } from "../../schemas/expenseSchema";
+import { useCreateExpense } from "../../hooks/useExpenseMutations";
 
 function AddExpense() {
   const navigate = useNavigate();
+  const createMutation = useCreateExpense();
 
   const [isSubmitting, setIsSubmitting] =
     useState(false);
@@ -21,7 +22,7 @@ function AddExpense() {
     try {
       setIsSubmitting(true);
 
-      await createExpense(data);
+      await createMutation.mutateAsync(data);
 
       toast.success(
         "Expense added successfully!"

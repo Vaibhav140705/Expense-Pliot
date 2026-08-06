@@ -5,9 +5,8 @@ import SummaryCard from "../../components/dashboard/SummaryCard";
 import RecentExpensesTable from "../../components/dashboard/RecentExpensesTable";
 import MonthlyExpenseChart from "../../components/dashboard/MonthlyExpenseChart";
 
-import { useEffect, useState } from "react";
-import { getExpenses } from "../../api/expense";
-import type { Expense } from "../../types/expense";
+
+import { useExpenses } from "../../hooks/useExpenses";
 
 const summaryData = [
   {
@@ -28,21 +27,36 @@ const summaryData = [
 ];
 
 function Dashboard() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const {
+    data: expenses = [],
+    isLoading,
+    error,
+  } = useExpenses();
 
-  useEffect(() => {
-    async function loadExpenses() {
-      try {
-        const data = await getExpenses();
-        console.log(data);
-        setExpenses(data);
-      } catch (error) {
-        console.error(error);
-      }
-    }
+  if (isLoading) {
+  return (
+    <MainLayout>
+      <Container>
+        <p className="text-gray-500">
+          Loading expenses...
+        </p>
+      </Container>
+    </MainLayout>
+  );
+}
 
-    loadExpenses();
-  }, []);
+if (error) {
+  return (
+    <MainLayout>
+      <Container>
+        <p className="text-red-500">
+          Failed to load expenses.
+        </p>
+      </Container>
+    </MainLayout>
+  );
+}
+
   return (
     <MainLayout>
       <Container>
