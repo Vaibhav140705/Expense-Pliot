@@ -4,6 +4,7 @@ import DashboardHeader from "../../components/dashboard/DashboardHeader";
 import SummaryCard from "../../components/dashboard/SummaryCard";
 import RecentExpensesTable from "../../components/dashboard/RecentExpensesTable";
 import MonthlyExpenseChart from "../../components/dashboard/MonthlyExpenseChart";
+import ReceiptUploader from "../../components/receipts/ReceiptUploader";
 
 
 import { useExpenses } from "../../hooks/useExpenses";
@@ -64,6 +65,7 @@ if (error) {
         <p className="text-sm text-gray-500">
           Loaded Expenses: {expenses.length}
         </p>
+        <ReceiptUploader />
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {summaryData.map((item) => (
