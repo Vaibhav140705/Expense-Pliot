@@ -3,6 +3,7 @@ import {
   createExpense,
   updateExpense,
   deleteExpense,
+  type ExpensePayload,
 } from "../api/expense";
 
 export function useCreateExpense() {
@@ -12,9 +13,8 @@ export function useCreateExpense() {
     mutationFn: createExpense,
 
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["expenses"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 }
@@ -28,13 +28,12 @@ export function useUpdateExpense() {
       data,
     }: {
       id: number;
-      data: { merchant: string; category: string; amount: number; expense_date: string; notes?: string };
+      data: ExpensePayload;
     }) => updateExpense(id, data),
 
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["expenses"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 }
@@ -46,9 +45,8 @@ export function useDeleteExpense() {
     mutationFn: deleteExpense,
 
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["expenses"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 }

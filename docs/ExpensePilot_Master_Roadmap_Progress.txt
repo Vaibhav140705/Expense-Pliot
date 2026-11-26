@@ -1,0 +1,237 @@
+Expense Pilot - Master Project Roadmap & Progress Tracker
+
+This document is based on the original project specification and our
+implementation progress so far. It is intended to be the single source
+of truth for what has been completed and what remains before Expense
+Pilot becomes a production-grade AI SaaS Expense Intelligence Platform.
+
+SOURCE SPECIFICATION: - MASTER_PROMPT_AI_BOOKKEEPER(5).md
+
+========================================================= 1. PROJECT
+VISION =========================================================
+
+Expense Pilot is not an expense tracker.
+
+It is an AI-powered SaaS Expense Intelligence Platform for micro
+businesses that combines:
+
+-   Expense management
+-   OCR
+-   AI categorization
+-   Analytics
+-   Tax reports
+-   Receipt management
+-   AI learning loop
+-   Background processing
+-   Secure SaaS architecture
+
+Final architecture:
+
+Frontend ↓ React + TypeScript + Tailwind
+
+↓
+
+FastAPI Backend
+
+↓
+
+Service Layer
+
+↓
+
+SQLAlchemy
+
+↓
+
+PostgreSQL
+
+↓
+
+Redis + Celery
+
+↓
+
+OCR
+
+↓
+
+AI Categorization
+
+↓
+
+Analytics
+
+↓
+
+Reports
+
+↓
+
+Deployment
+
+========================================================= 2. COMPLETED
+WORK =========================================================
+
+FOUNDATION ✓ Git/GitHub workflow ✓ Project structure ✓ Vite + React +
+TypeScript ✓ Tailwind CSS ✓ ESLint ✓ Routing ✓ Reusable layout ✓ Sidebar
+✓ Dashboard ✓ Design system
+
+BACKEND ✓ FastAPI ✓ Configuration management ✓ Environment variables ✓
+PostgreSQL ✓ SQLAlchemy ✓ Alembic migrations ✓ Database session
+management ✓ Expense model ✓ User model ✓ CRUD services ✓ API versioning
+(/api/v1)
+
+AUTHENTICATION ✓ Password hashing ✓ JWT generation ✓ JWT validation ✓
+Protected routes ✓ User registration ✓ User login ✓ Current user
+dependency ✓ User-owned expenses
+
+FRONTEND ✓ Dashboard layout ✓ Summary cards ✓ Recent expenses table ✓
+Chart component (currently UI) ✓ Axios client ✓ Axios interceptor ✓ JWT
+attached automatically ✓ Live backend connection ✓ Live expenses fetched
+from backend ✓ Recent expense table uses PostgreSQL data ✓ TypeScript
+Expense model ✓ Add Expense page UI ✓ React Router integration
+
+INFRASTRUCTURE ✓ CORS ✓ Environment configuration ✓ Local PostgreSQL ✓
+Local development workflow
+
+========================================================= 3. CURRENT
+STATUS =========================================================
+
+Working:
+
+-   Register
+-   Login
+-   JWT Authentication
+-   Expense CRUD API
+-   PostgreSQL
+-   React Dashboard
+-   Live expense fetching
+-   Protected APIs
+-   Axios integration
+
+Partially complete:
+
+-   Dashboard cards (still mock values)
+-   Charts (still mock)
+-   Add Expense page (UI only)
+
+========================================================= 4. REMAINING
+IMPLEMENTATION =========================================================
+
+PHASE A - FRONTEND COMPLETION [ ] Add Expense form submission [ ] Edit
+Expense [ ] Delete Expense [ ] Expense details page [ ] Search [ ]
+Filters [ ] Pagination [ ] Dashboard cards from backend [ ] Dynamic
+charts [ ] Reports page [ ] Profile page [ ] Settings page [ ]
+Authentication UI [ ] Auth Context [ ] Protected frontend routes [ ]
+Loading states [ ] Error states [ ] Empty states [ ] Dark mode [ ]
+Accessibility improvements
+
+PHASE B - BACKEND IMPROVEMENTS [ ] Refresh tokens [ ] Logout [ ]
+Repository layer [ ] Custom exceptions [ ] Structured API errors [ ]
+Logging [ ] Validation improvements [ ] Async SQLAlchemy [ ] Better
+service abstraction [ ] Admin APIs [ ] User profile APIs
+
+PHASE C - RECEIPT MANAGEMENT [ ] Receipt upload [ ] File validation [ ]
+MIME validation [ ] Object storage [ ] Receipt entity [ ] Upload
+progress
+
+PHASE D - OCR PIPELINE [ ] Google Vision integration [ ] Tesseract
+fallback [ ] OCR worker [ ] Structured extraction [ ] Confidence score
+
+PHASE E - AI PIPELINE [ ] Merchant lookup [ ] Prompt engineering [ ] LLM
+categorization [ ] Confidence routing [ ] Needs-review queue [ ] User
+corrections [ ] Merchant overrides [ ] Learning loop
+
+PHASE F - BACKGROUND PROCESSING [ ] Redis [ ] Celery [ ] Async queue [ ]
+Processing status [ ] Polling/SSE
+
+PHASE G - ANALYTICS [ ] Dashboard summary API [ ] Category analytics [ ]
+Trend analytics [ ] Top merchants [ ] Recurring expense detection [ ]
+Redis caching
+
+PHASE H - REPORTING [ ] Monthly reports [ ] Tax reports [ ] CSV export [
+] PDF export
+
+PHASE I - SECURITY [ ] Refresh token rotation [ ] Rate limiting [ ]
+Audit logs [ ] Soft deletes [ ] Duplicate receipt detection [ ]
+Multi-currency [ ] Idempotency keys
+
+PHASE J - ADMIN PANEL [ ] User management [ ] Global categories [ ] AI
+monitoring [ ] Audit viewer [ ] Platform statistics
+
+PHASE K - TESTING [ ] Unit tests [ ] Integration tests [ ] Worker tests
+[ ] Playwright E2E [ ] Coverage
+
+PHASE L - DEVOPS [ ] Docker [ ] Docker Compose [ ] GitHub Actions [ ]
+CI/CD [ ] Production deployment [ ] Sentry [ ] Structured logging [ ]
+Monitoring
+
+PHASE M - FUTURE FEATURES [ ] Bank statement import [ ] Invoice scanning
+[ ] Email receipt ingestion [ ] Natural language expense queries [ ]
+Budget forecasting [ ] Fraud detection [ ] Mobile app [ ] Accounting
+integrations
+
+========================================================= 5. FINAL
+PRODUCT GOAL =========================================================
+
+The completed system will provide:
+
+-   Secure SaaS authentication
+-   AI-powered receipt scanning
+-   OCR extraction
+-   Automatic categorization
+-   Human review workflow
+-   Analytics dashboards
+-   Tax reporting
+-   CSV/PDF exports
+-   Background processing
+-   Audit logging
+-   Production deployment
+-   CI/CD
+-   Modern responsive UI
+-   Enterprise-ready architecture
+
+This roadmap follows the original project specification and tracks
+current implementation progress. Remaining features align with the
+target production-grade SaaS architecture described in the master
+project guide.
+
+## M4 execution update — 2026-11-24
+
+M4 implementation has added optional OpenAI/Groq-compatible provider adapters, owner-scoped AI analysis and merchant preferences, deterministic merchant/category rules, correction precedence, review gating, receipt worker integration, AI APIs, admin aggregate metrics, and receipt-review/preferences UI. The provider defaults to disabled; startup does not require keys. OCR source data remains separate from suggestions and corrections, and AI payloads omit images, raw OCR, user IDs, and database IDs.
+
+M4 remains partially complete. Do not interpret implementation presence as live verification. Final test and migration results are in `docs/milestones/M4.md` and `docs/DEVELOPMENT_STATUS.md`. No provider credentials, Redis/Celery broker, valuable local database, or browser journey were used for M4 testing. Confidence calibration, real worker/provider validation, cost/rate limits, and responsive/browser review remain follow-up work.
+
+## M5 execution update -- 2026-11-24
+
+Core reporting APIs and Reports UI are implemented: overview, category and merchant analytics, daily/weekly/monthly trends, date filters and comparison windows, paginated/sortable expense details, tax-preparation summary, and filtered CSV/PDF exports. Report endpoints are owner-scoped and exclude soft-deleted expenses. Existing schema has no expense currency or payment method; reports warn that stored amounts are unconfigured and unconverted. No migration was added.
+
+Verification: new M5 SQLite reporting/API tests: 10 passed. Full backend suite with isolated disposable PostgreSQL API/migration tests: 60 passed, 1 skipped (the exact local database clone test was intentionally skipped; migration source URL was unset). Frontend lint and TypeScript passed. Production build passed outside the sandbox after its Tailwind native-binding/Vite spawn EPERM failure inside: 2,607 modules, JS 936.60 kB (gzip 273.22 kB). No browser check was run. See docs/milestones/M5.md.
+
+M5 remains partially complete because roadmap follow-up work still includes explainable recurring-expense detection with user confirmation, browser responsive/accessibility review, and production-scale query measurement.
+
+## M6 execution update -- 2026-11-25
+
+M6 infrastructure work configured production Dockerfiles, Compose services for Postgres/Redis/API/Celery worker and Beat/frontend plus an explicit one-shot migration service, persistent database/broker/receipt volumes, mounted secret files, startup migration-head validation, health/readiness, JSON logs, Redis rate limits, CI, and deployment/backup documentation. It preserves the existing receipt path and does not touch the valuable local database or historical migration files.
+
+Verification: backend suite against disposable local PostgreSQL databases: 66 passed, 2 skipped (local-schema clone intentionally omitted; Celery registry check skipped because Celery is not installed in the current local virtualenv). Backend dependency/import/migration checks, readiness/rate-limit/request-ID checks, Compose config validation with synthetic secrets, frontend lint/type checks, and the production build passed. The frontend entry chunk decreased from M5's 936.60 kB/273.22 kB gzip to 765.79 kB/226.34 kB gzip through route splitting; total output is about 941.75 kB. Docker Compose v5.3.1 configuration was validated, but Docker Desktop's Linux engine was unavailable, so images and services were not run. Redis/Celery runtime, task execution, persistent-volume restart, and backup restore are unverified. GitHub Actions is configured but not remotely executed. See `docs/milestones/M6.md` for exact evidence and limitations.
+
+M6 remains partially complete pending live Docker/Redis validation, production object-storage support for multi-host deployment, backup/restore rehearsal, and remaining monitoring/admin requirements. M5 recurrence detection and explicit user confirmation were inspected and remain a separate deferred product requirement. The only partial overlap found is a generic `subscription` keyword in the software categorization rules; it does not detect transaction recurrence or persist confirmation. No recurrence implementation was added during M6.
+
+## M7 execution update -- 2026-11-25
+
+M7 verification ran the full backend suite (66 passed, 2 skipped) and a focused disposable PostgreSQL API/migration suite (18 passed, 1 skipped). Fresh and synthetic legacy migration tests passed; the clone test requiring `EXPENSEPILOT_MIGRATION_SOURCE_URL` was intentionally not run. The valuable `expense_pilot` database was not accessed. Frontend lint and TypeScript checks passed. The production build passed outside the sandbox with 2,607 modules; the initial entry remains 765.79 kB (226.34 kB gzip), with existing Vite `__dirname` and large-chunk warnings. `pip check` and backend import with `DEBUG=true` passed; inherited `DEBUG=release` causes the expected settings parse error.
+
+No browser automation tool or running application was available. Docker Linux engine, Redis server and local Celery runtime were unavailable, so live journeys and worker infrastructure were not verified. Source-level security and accessibility review was recorded without claiming penetration testing or WCAG conformance. No representative performance benchmark was run. Recurring-expense detection and confirmation remain deferred because they require an owner-scoped domain lifecycle, paired migrations, API/UI and isolated regression tests. Full evidence and the M7 acceptance checklist are in `docs/milestones/M7.md`. M7 is **PARTIALLY COMPLETE**.
+
+## M8 — Final product completion and release readiness
+
+M8 recurring detection and confirmation are implemented with paired additive migrations, API/UI integration and SQLite/disposable-PostgreSQL tests. The full backend suite reported 76 passed and 2 environment-gated skips. Headless Edge verified synthetic registration/login/session restoration, expense creation, profile/password, reports/export initiation and recurrence review. Focused responsive navigation checks and text tables for dashboard charts are complete. The final production build passed outside the sandbox at 2,610 modules; initial entry 387.14 kB (119.76 kB gzip).
+
+M8 remains **PARTIALLY COMPLETE**. Docker engine, live Redis/Celery, production deployment, receipt browser flow, repeatable browser automation, screen-reader/contrast audit, and representative load testing remain unverified. Currency is absent/unknown and production runtime/migration share a DB role; these are release blockers. Detailed evidence and gates: `docs/milestones/M8.md` and `docs/RELEASE_READINESS.md`.
+
+## Production Readiness Sprint update — 2026-11-25
+
+Currency support is implemented through paired forward-only M9 revisions. Existing currency values remain NULL and unchanged; new expense creation requires an explicit supported currency. Receipt review requires user confirmation. Dashboard/reports/CSV/PDF keep currency groups separate. Full backend suite: **83 passed, 2 skipped**; live Celery runtime and local schema clone tests were gated off. Disposable role tests passed (runtime CRUD allowed, DDL denied, unrelated DB access denied). Frontend lint/type check, production build (2,611 modules), pip check, backend import, migration head checks, and diff check passed.
+
+Four Docker images built and Compose configuration parsed with synthetic secret paths. An isolated Compose start stopped before migrations/API services because the local Docker environment reported file-backed Compose secrets missing; Redis remained unhealthy. No live Celery task, receipt-volume restart/backup, TLS, deployment, or formal security assessment is claimed. Production is **not release ready** until secret materialization and existing-database DBA role provisioning are rehearsed, then container, receipt persistence, restore, TLS, browser, accessibility, monitoring and rollback verification pass. See `docs/PRODUCTION_READINESS_SPRINT.md`.

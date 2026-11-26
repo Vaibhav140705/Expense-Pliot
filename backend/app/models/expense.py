@@ -1,4 +1,5 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from sqlalchemy import Date, DateTime, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -28,10 +29,13 @@ class Expense(Base):
         nullable=False,
     )
 
-    amount: Mapped[float] = mapped_column(
+    amount: Mapped[Decimal] = mapped_column(
         Numeric(10, 2),
         nullable=False,
     )
+
+    # Historical records remain NULL until the owner explicitly confirms it.
+    currency_code: Mapped[str | None] = mapped_column(String(3), nullable=True)
 
     expense_date: Mapped[date] = mapped_column(
         Date,
@@ -45,8 +49,11 @@ class Expense(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
     )
+
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
 
     user = relationship(
         "User",

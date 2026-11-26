@@ -1,0 +1,226 @@
+name: expensepilot
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-expensepilot}
+      POSTGRES_USER: expensepilot_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_bootstrap_password
+    secrets:
+      - postgres_bootstrap_password
+      - postgres_runtime_password
+      - postgres_migration_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./ops/postgres/10-create-application-roles.sh:/docker-entrypoint-initdb.d/10-create-application-roles.sh:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    entrypoint: ["/bin/sh", "/opt/expensepilot/redis-entrypoint.sh"]
+    secrets:
+      - redis_password
+    volumes:
+      - redis_data:/data
+      - ./ops/redis/entrypoint.sh:/opt/expensepilot/redis-entrypoint.sh:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli ping 2>/dev/null | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  migrate:
+    build:
+      context: ./backend
+    profiles: ["ops"]
+    restart: "no"
+    env_file:
+      - path: ${APP_ENV_FILE:-.env.production}
+        required: true
+    environment:
+      POSTGRES_USER: expensepilot_migrator
+      POSTGRES_DB: ${POSTGRES_DB:-expensepilot}
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_migration_password
+      DATABASE_ROLE: migration
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      REDIS_PASSWORD_FILE: ""
+    secrets:
+      - postgres_migration_password
+      - jwt_secret
+    command: ["python", "migrate.py", "upgrade"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ${APP_ENV_FILE:-.env.production}
+        required: true
+    environment:
+      POSTGRES_USER: expensepilot_runtime
+      POSTGRES_DB: ${POSTGRES_DB:-expensepilot}
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_runtime_password
+      DATABASE_ROLE: runtime
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      HOST: 0.0.0.0
+      TRUSTED_PROXY_IPS: ${FRONTEND_PROXY_IP:-172.31.250.10}
+      RECEIPT_STORAGE_PATH: /app/backend/uploads/receipts
+    secrets:
+      - postgres_runtime_password
+      - redis_password
+      - jwt_secret
+    volumes:
+      - receipt_data:/app/backend/uploads/receipts
+    expose:
+      - "8000"
+    networks:
+      - ingress
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  celery_worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ${APP_ENV_FILE:-.env.production}
+        required: true
+    environment:
+      POSTGRES_USER: expensepilot_runtime
+      POSTGRES_DB: ${POSTGRES_DB:-expensepilot}
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_runtime_password
+      DATABASE_ROLE: runtime
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      RECEIPT_STORAGE_PATH: /app/backend/uploads/receipts
+      CELERY_WORKER_CONCURRENCY: ${CELERY_WORKER_CONCURRENCY:-2}
+    secrets:
+      - postgres_runtime_password
+      - redis_password
+      - jwt_secret
+    volumes:
+      - receipt_data:/app/backend/uploads/receipts
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=${CELERY_WORKER_CONCURRENCY:-2}", "--queues=receipt-processing,ai-processing,maintenance"]
+    networks:
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.container_entrypoint", "python", "-m", "app.workers.healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  celery_beat:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ${APP_ENV_FILE:-.env.production}
+        required: true
+    environment:
+      POSTGRES_USER: expensepilot_runtime
+      POSTGRES_DB: ${POSTGRES_DB:-expensepilot}
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_runtime_password
+      DATABASE_ROLE: runtime
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    secrets:
+      - postgres_runtime_password
+      - redis_password
+      - jwt_secret
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/expensepilot-celerybeat-schedule"]
+    networks:
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-8080}:8080"
+    networks:
+      ingress:
+        ipv4_address: ${FRONTEND_PROXY_IP:-172.31.250.10}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  ingress:
+    # This bridge must connect to host interfaces so the published frontend
+    # port can be reached from the local host. Only frontend publishes a port;
+    # backend, PostgreSQL, Redis and workers remain unpublished.
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${INGRESS_SUBNET:-172.31.250.0/24}
+  data:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  receipt_data:
+
+secrets:
+  postgres_bootstrap_password:
+    file: ${POSTGRES_BOOTSTRAP_PASSWORD_FILE:-.secrets/postgres_bootstrap_password}
+  postgres_runtime_password:
+    file: ${POSTGRES_RUNTIME_PASSWORD_FILE:-.secrets/postgres_runtime_password}
+  postgres_migration_password:
+    file: ${POSTGRES_MIGRATION_PASSWORD_FILE:-.secrets/postgres_migration_password}
+  redis_password:
+    file: ${REDIS_PASSWORD_FILE:-.secrets/redis_password}
+  jwt_secret:
+    file: ${JWT_SECRET_FILE:-.secrets/jwt_secret}

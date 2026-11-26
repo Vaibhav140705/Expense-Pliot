@@ -1,41 +1,20 @@
-//import Button from "../common/Button";
 import { Link } from "react-router-dom";
-
-const today = new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-});
+import { Plus } from "lucide-react";
+import { useAuth } from "../../auth/useAuth";
 
 function DashboardHeader() {
+  const { user } = useAuth();
+  const today = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   return (
-    <div className="mb-8 flex items-center justify-between">
+    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div>
-        <h1 className="text-4xl font-bold">
-          Dashboard
-        </h1>
-
-        <p className="mt-2 text-slate-500">
-          Welcome back! Here's an overview of your expenses.
-        </p>
-
-        <p className="mt-1 text-sm text-slate-400">
-            {today}
-        </p>
+        <p className="text-sm font-semibold text-blue-700">{today}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Good to see you, {user?.name.split(" ")[0]}.</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Here’s a current view of the expense records in your workspace.</p>
       </div>
-
-      <Link
-        to="/expenses/new"
-        className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
-      >
-        + Add Expense
-      </Link>
+      <Link to="/expenses/new" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-offset-2 sm:self-auto"><Plus size={18} aria-hidden="true" />Add expense</Link>
     </div>
   );
 }
 
-
-
 export default DashboardHeader;
-

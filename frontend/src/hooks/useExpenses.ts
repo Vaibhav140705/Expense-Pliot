@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { getExpenses } from "../api/expense";
+import { getExpenses, type ExpenseFilters } from "../api/expense";
 
-export function useExpenses() {
+export function useExpenses(filters: ExpenseFilters = {}) {
   return useQuery({
-    queryKey: ["expenses"],
-    queryFn: getExpenses,
+    queryKey: ["expenses", filters],
+    queryFn: () => getExpenses(filters),
   });
 }

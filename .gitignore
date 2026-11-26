@@ -30,6 +30,7 @@ coverage/
 .env
 .env.local
 .env.production
+.secrets/
 
 # =========================
 # IDE
@@ -75,3 +76,13 @@ uploads/*
 # Misc
 # =========================
 .cache/
+
+credentials/
+*.json
+
+# Legacy local synthetic Compose credentials; use ignored .secrets/ paths instead.
+/synthetic-bootstrap-password-only
+/synthetic-jwt-signing-key-for-disposable-compose-stack-only-48chars
+/synthetic-migration-password-only
+/synthetic-redis-password-only
+/synthetic-runtime-password-only

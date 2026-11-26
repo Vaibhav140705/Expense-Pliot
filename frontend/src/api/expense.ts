@@ -1,13 +1,40 @@
 import api from "./client";
 import type { ExpenseFormData } from "../schemas/expenseSchema";
+import type { Expense } from "../types/expense";
 
-export const getExpenses = async () => {
-  const response = await api.get("/expenses");
-  return response.data;
+export interface ExpenseFilters {
+  q?: string;
+  category?: string;
+  merchant?: string;
+  date_from?: string;
+  date_to?: string;
+  order_by?: "expense_date" | "created_at" | "amount" | "merchant" | "category";
+  direction?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
+}
+
+export interface ExpensePage {
+  items: Expense[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export type ExpensePayload = Omit<ExpenseFormData, "notes" | "currency_code"> & { currency_code: string | null; notes: string | null };
+
+export const getExpenses = async (filters: ExpenseFilters = {}): Promise<ExpensePage> => {
+  const response = await api.get<Expense[]>("/expenses", { params: filters });
+  return {
+    items: response.data,
+    total: Number(response.headers["x-total-count"] ?? response.data.length),
+    limit: Number(response.headers["x-limit"] ?? filters.limit ?? response.data.length),
+    offset: Number(response.headers["x-offset"] ?? filters.offset ?? 0),
+  };
 };
 
 export const createExpense = async (
-  data: ExpenseFormData,
+  data: ExpensePayload,
 ) => {
   const response = await api.post(
     "/expenses",
@@ -19,7 +46,7 @@ export const createExpense = async (
 
 export const updateExpense = async (
   id: number,
-  data: ExpenseFormData,
+  data: ExpensePayload,
 ) => {
   const response = await api.put(
     `/expenses/${id}`,
@@ -29,10 +56,8 @@ export const updateExpense = async (
   return response.data;
 };
 
-export const getExpense = async (
-  id: number,
-) => {
-  const response = await api.get(
+export const getExpense = async (id: number): Promise<Expense> => {
+  const response = await api.get<Expense>(
     `/expenses/${id}`,
   );
 

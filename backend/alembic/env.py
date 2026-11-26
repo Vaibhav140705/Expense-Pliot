@@ -1,14 +1,30 @@
 from logging.config import fileConfig
+import os
+from pathlib import Path
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from alembic import context
+from dotenv import dotenv_values
 from app.db.base import Base
 from app.db import base_class
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+# Honor an explicit Alembic URL (for isolated tests), then the migration-only
+# URL, then DATABASE_URL for local development compatibility.
+database_url = config.get_main_option("sqlalchemy.url")
+if not database_url:
+    backend_dir = Path(__file__).resolve().parents[1]
+    env_values = dotenv_values(backend_dir / ".env")
+    database_url = os.environ.get("MIGRATION_DATABASE_URL") or os.environ.get("DATABASE_URL") or env_values.get("DATABASE_URL")
+
+if not database_url:
+    raise RuntimeError("DATABASE_URL must be set before running Alembic.")
+
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
